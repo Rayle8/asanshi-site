@@ -13,6 +13,7 @@
     "check": "astro check"
   },
   "dependencies": {
+    "@astrojs/sitemap": "^3.7.0",
     "astro": "^5.7.10",
     "katex": "^0.16.22",
     "rehype-katex": "^7.0.1",
