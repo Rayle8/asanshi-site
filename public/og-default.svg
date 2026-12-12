@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#FAF8F4"/>
+  <rect x="64" y="64" width="1072" height="502" fill="none" stroke="#E3DED3" stroke-width="2"/>
+  <line x1="112" y1="140" x2="172" y2="140" stroke="#1F4D3B" stroke-width="4"/>
+  <text x="112" y="210" font-family="Georgia, serif" font-size="56" font-weight="700" fill="#181816">asanshi.cn</text>
+  <text x="112" y="275" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="28" fill="#1F4D3B">工程 · 研究 · 写作</text>
+  <text x="112" y="365" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="30" fill="#4A4944">软件工程实践、AI Agent 架构与行业实证研究</text>
+  <text x="112" y="510" font-family="ui-monospace, Menlo, monospace" font-size="20" fill="#6E6C65">https://asanshi.cn</text>
+</svg>

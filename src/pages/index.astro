@@ -1,0 +1,97 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SECTIONS, SITE } from '../data/sections';
+
+const allReports = (await getCollection('reports')).sort((a, b) =>
+  b.data.date.localeCompare(a.data.date)
+);
+
+const sectionsWithReports = SECTIONS.map((section) => {
+  const reports = allReports.filter((r) => r.data.section === section.slug);
+  return {
+    ...section,
+    reports,
+    leadReport: reports[0],
+  };
+});
+---
+
+<BaseLayout title={SITE.title} description={SITE.description}>
+  <section class="hero">
+    <div class="container">
+      <div class="hero-inner">
+        <span class="kicker">{SITE.tagline}</span>
+        <h1>关于软件工程实践与行业研究的中文出版站点</h1>
+        <p class="hero-lead">
+          asanshi 记录一线工程架构拆解、AI Agent 生产落地观察与基于公开数据的行业调研。
+          这里不追逐短期情绪，只保留可核验的样本口径、清晰的工程边界与面向实践者的长文笔记。
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="home-section" aria-labelledby="featured-sections-heading">
+    <div class="container">
+      <div class="section-heading-row">
+        <h2 id="featured-sections-heading">专栏与首期报告</h2>
+        <a class="section-heading-link" href="/ai-hiring/">进入全部板块 →</a>
+      </div>
+
+      {
+        sectionsWithReports.map((sec) => {
+          const report = sec.leadReport;
+          const reportUrl = report ? `/${sec.slug}/${report.id}/` : `/${sec.slug}/`;
+          const previewMetrics = report?.data.metrics?.slice(0, 4) ?? [];
+          return (
+            <article class="featured-card">
+              <div>
+                <div class="featured-card-meta">
+                  <span class="kicker" style="margin-bottom: 0;">
+                    {sec.kicker} · {sec.name}
+                  </span>
+                  {report && <span>数据基准日：{report.data.date}</span>}
+                </div>
+
+                {report ? (
+                  <>
+                    <h3 class="featured-card-title">
+                      <a href={reportUrl}>{report.data.title}</a>
+                    </h3>
+                    <p class="featured-card-summary">{report.data.description}</p>
+                    <div class="featured-card-actions">
+                      <a class="btn-editorial" href={reportUrl}>
+                        阅读完整报告 →
+                      </a>
+                      <a class="btn-ghost" href={`/${sec.slug}/`}>
+                        查看「{sec.name}」专栏
+                      </a>
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <h3 class="featured-card-title">
+                      <a href={`/${sec.slug}/`}>{sec.name}</a>
+                    </h3>
+                    <p class="featured-card-summary">{sec.tagline}</p>
+                  </>
+                )}
+              </div>
+
+              {previewMetrics.length > 0 && (
+                <div class="featured-metrics-mini" aria-label="核心数据概览">
+                  {previewMetrics.map((m) => (
+                    <div class="mini-stat">
+                      <div class="mini-stat-value">{m.value}</div>
+                      <div class="mini-stat-label">{m.label}</div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </article>
+          );
+        })
+      }
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,198 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE } from '../../data/sections';
+
+export async function getStaticPaths() {
+  const reports = await getCollection('reports');
+  return reports
+    .filter((r) => r.data.section === 'ai-hiring')
+    .map((report) => ({
+      params: { slug: report.id },
+      props: { report },
+    }));
+}
+
+const { report } = Astro.props;
+const { Content, headings } = await render(report);
+const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
+const methodologyHeading = headings.find(
+  (h) => h.depth === 2 && h.text.includes('数据口径')
+);
+const methodologyAnchor = methodologyHeading ? `#${methodologyHeading.slug}` : '#';
+---
+
+<BaseLayout
+  title={`${report.data.title} — ${SITE.brand}`}
+  description={report.data.description}
+  ogType="article"
+  publishedTime={report.data.date}
+>
+  <article>
+    <header class="report-hero">
+      <div class="container">
+        <div class="report-hero-inner">
+          <nav class="breadcrumb" aria-label="面包屑导航">
+            <a href="/">首页</a>
+            <span class="breadcrumb-sep" aria-hidden="true">/</span>
+            <a href="/ai-hiring/">{report.data.sectionName}</a>
+            <span class="breadcrumb-sep" aria-hidden="true">/</span>
+            <span aria-current="page">调研报告</span>
+          </nav>
+
+          <span class="kicker">{report.data.sectionName}</span>
+          <h1 class="report-title">{report.data.title}</h1>
+          <p class="report-subtitle">{report.data.subtitle}</p>
+
+          <div class="report-meta-bar">
+            <span class="report-meta-item">
+              作者：<strong>{report.data.author}</strong>
+            </span>
+            <span class="report-meta-item">
+              数据基准日：<strong>{report.data.date}</strong>
+            </span>
+            <span class="report-meta-item">
+              调研对象：<strong>{report.data.targets}</strong>
+            </span>
+            <span class="report-meta-item">
+              阅读时长：<strong>约 {report.data.readingMinutes} 分钟</strong>（约 {report.data.wordCount.toLocaleString('zh-CN')} 字）
+            </span>
+          </div>
+
+          <div class="report-scope-box">
+            <strong>样本与口径：</strong>
+            {report.data.methodologySummary}
+          </div>
+        </div>
+      </div>
+    </header>
+
+    {
+      report.data.metrics && report.data.metrics.length > 0 && (
+        <section class="metrics-strip" aria-label="核心结论数据">
+          <div class="container">
+            <div class="metrics-grid">
+              {report.data.metrics.map((metric) => (
+                <div class="metric-card">
+                  <div class="metric-value">{metric.value}</div>
+                  <div class="metric-label">{metric.label}</div>
+                  <div class="metric-detail">{metric.detail}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      )
+    }
+
+    <div class="container report-shell">
+      <details class="toc-mobile" id="mobile-toc">
+        <summary>目录导航（{tocHeadings.length} 节）</summary>
+        <div class="toc-mobile-body">
+          <nav aria-label="移动端报告目录">
+            <ul class="toc-list">
+              {
+                tocHeadings.map((h) => (
+                  <li class={`toc-item toc-item-d${h.depth}`}>
+                    <a class="toc-link" href={`#${h.slug}`} data-toc-link={h.slug}>
+                      {h.text}
+                    </a>
+                  </li>
+                ))
+              }
+            </ul>
+          </nav>
+        </div>
+      </details>
+
+      <div class="report-layout">
+        <aside class="toc-desktop" aria-label="报告目录">
+          <p class="toc-title">目录 Contents</p>
+          <nav aria-label="桌面端报告目录">
+            <ul class="toc-list">
+              {
+                tocHeadings.map((h) => (
+                  <li class={`toc-item toc-item-d${h.depth}`}>
+                    <a class="toc-link" href={`#${h.slug}`} data-toc-link={h.slug}>
+                      {h.text}
+                    </a>
+                  </li>
+                ))
+              }
+            </ul>
+          </nav>
+        </aside>
+
+        <div class="prose" id="report-prose">
+          <Content />
+
+          <footer class="report-attribution" aria-label="署名与数据口径声明">
+            <p class="report-copyright">{report.data.copyright}</p>
+            <p class="report-methodology-note">
+              数据口径与局限性：本报告数据反映 {report.data.date} 截面快照，基于字节、腾讯、美团官网实时核验与阿里公开渠道检索口径整理，不构成任何企业的官方招聘承诺。完整采样口径请查阅
+              <a href={methodologyAnchor}>第六章「数据口径说明与版权声明」</a>。
+            </p>
+          </footer>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <script>
+    (() => {
+      const tocLinks = Array.from(
+        document.querySelectorAll<HTMLAnchorElement>('[data-toc-link]')
+      );
+      if (tocLinks.length === 0) return;
+
+      const uniqueSlugs = Array.from(
+        new Set(tocLinks.map((el) => el.dataset.tocLink).filter(Boolean))
+      ) as string[];
+      const headingEls = uniqueSlugs
+        .map((id) => document.getElementById(id))
+        .filter((el): el is HTMLElement => Boolean(el));
+
+      const setActive = (slug: string) => {
+        for (const link of tocLinks) {
+          const isMatch = link.dataset.tocLink === slug;
+          link.classList.toggle('is-active', isMatch);
+          if (isMatch) {
+            link.setAttribute('aria-current', 'location');
+          } else {
+            link.removeAttribute('aria-current');
+          }
+        }
+      };
+
+      const mobileToc = document.getElementById('mobile-toc') as HTMLDetailsElement | null;
+      if (mobileToc) {
+        mobileToc.querySelectorAll('a').forEach((a) => {
+          a.addEventListener('click', () => {
+            mobileToc.open = false;
+          });
+        });
+      }
+
+      if (headingEls.length > 0) {
+        setActive(headingEls[0].id);
+
+        const observer = new IntersectionObserver(
+          (entries) => {
+            const visible = entries
+              .filter((e) => e.isIntersecting)
+              .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+            if (visible.length > 0) {
+              setActive(visible[0].target.id);
+            }
+          },
+          {
+            rootMargin: '-96px 0px -68% 0px',
+            threshold: 0,
+          }
+        );
+
+        headingEls.forEach((el) => observer.observe(el));
+      }
+    })();
+  </script>
+</BaseLayout>

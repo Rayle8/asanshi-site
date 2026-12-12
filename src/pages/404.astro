@@ -1,0 +1,18 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../data/sections';
+---
+
+<BaseLayout title={`页面未找到 — ${SITE.brand}`} description="请求的页面不存在。">
+  <section class="container">
+    <div class="error-page">
+      <p class="error-code">404</p>
+      <h1>未找到对应页面</h1>
+      <p>你访问的路径可能已调整，或该页面尚未发布。可以返回首页或直接浏览研究专栏。</p>
+      <div class="featured-card-actions">
+        <a class="btn-editorial" href="/">返回首页</a>
+        <a class="btn-ghost" href="/ai-hiring/">进入 AI 招聘与求职 →</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

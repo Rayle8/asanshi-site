@@ -1,0 +1,65 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getSectionBySlug, SITE } from '../../data/sections';
+
+const section = getSectionBySlug('ai-hiring')!;
+const reports = (await getCollection('reports'))
+  .filter((r) => r.data.section === section.slug)
+  .sort((a, b) => b.data.date.localeCompare(a.data.date));
+---
+
+<BaseLayout
+  title={`${section.name} — ${SITE.brand}`}
+  description={section.tagline}
+>
+  <header class="page-header">
+    <div class="container">
+      <div class="page-header-inner">
+        <nav class="breadcrumb" aria-label="面包屑导航">
+          <a href="/">首页</a>
+          <span class="breadcrumb-sep" aria-hidden="true">/</span>
+          <span aria-current="page">{section.name}</span>
+        </nav>
+        <span class="kicker">{section.kicker}</span>
+        <h1>{section.name}</h1>
+        {section.description.map((paragraph) => <p>{paragraph}</p>)}
+      </div>
+    </div>
+  </header>
+
+  <section class="container" aria-label="研究报告列表">
+    <ul class="report-list">
+      {
+        reports.map((report) => {
+          const href = `/${section.slug}/${report.id}/`;
+          return (
+            <li>
+              <article class="report-card">
+                <div class="report-card-meta">
+                  <span>数据基准日：{report.data.date}</span>
+                  <span>约 {report.data.wordCount.toLocaleString('zh-CN')} 字</span>
+                  <span>预计阅读 {report.data.readingMinutes} 分钟</span>
+                </div>
+                <h2>
+                  <a href={href}>{report.data.title}</a>
+                </h2>
+                <p class="report-card-desc">{report.data.description}</p>
+                <div class="report-card-footer">
+                  <ul class="tag-list" aria-label="主题标签">
+                    {report.data.tags.map((tag) => (
+                      <li class="tag">{tag}</li>
+                    ))}
+                  </ul>
+                  <a class="btn-editorial" href={href}>
+                    阅读报告 →
+                  </a>
+                </div>
+              </article>
+            </li>
+          );
+        })
+      }
+    </ul>
+  </section>
+</BaseLayout>

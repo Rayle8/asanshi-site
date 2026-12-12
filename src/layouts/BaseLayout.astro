@@ -1,0 +1,110 @@
+---
+import 'katex/dist/katex.min.css';
+import '../styles/global.css';
+import { SITE } from '../data/sections';
+
+interface Props {
+  title: string;
+  description?: string;
+  ogType?: 'website' | 'article';
+  publishedTime?: string;
+  currentPath?: string;
+}
+
+const {
+  title,
+  description = SITE.description,
+  ogType = 'website',
+  publishedTime,
+  currentPath = Astro.url.pathname,
+} = Astro.props;
+
+const canonicalUrl = new URL(Astro.url.pathname, SITE.url).toString();
+const ogImageUrl = new URL('/og-default.svg', SITE.url).toString();
+
+const navItems = [
+  { href: '/', label: '首页', match: (p: string) => p === '/' },
+  {
+    href: '/ai-hiring/',
+    label: 'AI 招聘与求职',
+    match: (p: string) => p.startsWith('/ai-hiring'),
+  },
+  {
+    href: '/about/',
+    label: '关于',
+    match: (p: string) => p.startsWith('/about'),
+  },
+];
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="author" content={SITE.author} />
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+    <!-- Open Graph -->
+    <meta property="og:site_name" content={SITE.brand} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:locale" content="zh_CN" />
+    {publishedTime && <meta property="article:published_time" content={publishedTime} />}
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">跳转到正文</a>
+
+    <header class="site-header">
+      <div class="container site-header-inner">
+        <a class="brand" href="/">
+          <span class="brand-name">{SITE.brand}</span>
+          <span class="brand-tagline">{SITE.tagline}</span>
+        </a>
+        <nav class="site-nav" aria-label="主导航">
+          {
+            navItems.map((item) => (
+              <a
+                href={item.href}
+                aria-current={item.match(currentPath) ? 'page' : undefined}
+              >
+                {item.label}
+              </a>
+            ))
+          }
+        </nav>
+      </div>
+    </header>
+
+    <main id="main-content" tabindex="-1">
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="container site-footer-inner">
+        <div>
+          <span>© 2026 {SITE.brand}</span>
+          <span> · </span>
+          <span>{SITE.tagline}</span>
+        </div>
+        <div class="footer-links">
+          <a href="/">首页</a>
+          <a href="/ai-hiring/">AI 招聘与求职</a>
+          <a href="/about/">关于</a>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

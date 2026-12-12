@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://asanshi.cn/sitemap-index.xml

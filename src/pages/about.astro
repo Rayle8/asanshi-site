@@ -1,0 +1,48 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../data/sections';
+---
+
+<BaseLayout
+  title={`关于 — ${SITE.brand}`}
+  description="关于 asanshi.cn：工程实践、系统架构与行业实证研究的中文站点。"
+>
+  <header class="page-header">
+    <div class="container">
+      <div class="page-header-inner">
+        <nav class="breadcrumb" aria-label="面包屑导航">
+          <a href="/">首页</a>
+          <span class="breadcrumb-sep" aria-hidden="true">/</span>
+          <span aria-current="page">关于</span>
+        </nav>
+        <span class="kicker">About</span>
+        <h1>关于 asanshi</h1>
+        <p>
+          asanshi.cn 是一个关注软件工程实践、AI 系统架构与科技行业一手数据的独立中文站点。
+        </p>
+      </div>
+    </div>
+  </header>
+
+  <section class="container">
+    <div class="prose about-body">
+      <h2>写作与研究原则</h2>
+      <ul>
+        <li>
+          <strong>口径透明</strong>：涉及行业或招聘数据的文章，均明确标注采集基准日、样本范围与无法自动覆盖的边界，不做无依据的估算。
+        </li>
+        <li>
+          <strong>面向工程实践</strong>：优先讨论生产环境中的架构取舍、稳定性约束、成本与延迟边界，而非停留在概念转述。
+        </li>
+        <li>
+          <strong>克制与长期可读</strong>：保持简洁的静态排版与清晰的文档结构，让内容在数月乃至数年后仍可作为参考底稿查阅。
+        </li>
+      </ul>
+
+      <h2>版权说明</h2>
+      <p>
+        本站发布的原创研究报告与长文笔记均标注数据基准日与署名信息。欢迎附带出处链接的合理引用；未经授权，请勿将完整报告用于商业转载或再分发。
+      </p>
+    </div>
+  </section>
+</BaseLayout>
