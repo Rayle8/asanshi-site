@@ -20,7 +20,7 @@ const {
 } = Astro.props;
 
 const canonicalUrl = new URL(Astro.url.pathname, SITE.url).toString();
-const ogImageUrl = new URL('/og-default.svg', SITE.url).toString();
+const ogImageUrl = new URL('/og.png', SITE.url).toString();
 
 const navItems = [
   { href: '/', label: '首页', match: (p: string) => p === '/' },
@@ -55,6 +55,10 @@ const navItems = [
     <meta property="og:type" content={ogType} />
     <meta property="og:url" content={canonicalUrl} />
     <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={`${SITE.brand} — ${SITE.tagline}`} />
     <meta property="og:locale" content="zh_CN" />
     {publishedTime && <meta property="article:published_time" content={publishedTime} />}
 
@@ -63,6 +67,7 @@ const navItems = [
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImageUrl} />
+    <meta name="twitter:image:alt" content={`${SITE.brand} — ${SITE.tagline}`} />
   </head>
   <body>
     <a class="skip-link" href="#main-content">跳转到正文</a>

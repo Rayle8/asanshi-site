@@ -14,12 +14,15 @@
 
 ```text
 .
-├── astro.config.mjs                 # Astro 静态构建、KaTeX 与表格滚动容器配置
+├── astro.config.mjs                 # Astro 静态构建、sitemap、KaTeX 与表格滚动容器配置
 ├── package.json
+├── scripts/
+│   └── generate-og.mjs              # 由 og-default.svg 渲染 1200×630 的 OG PNG
 ├── public/
 │   ├── _headers                     # Cloudflare Pages 安全响应头与静态资源缓存策略
 │   ├── favicon.svg                  # 站点图标
-│   ├── og-default.svg               # Open Graph / Twitter 卡片默认图
+│   ├── og.png                       # Open Graph / Twitter 卡片图（1200×630 PNG）
+│   ├── og-default.svg               # OG PNG 的设计源文件
 │   └── robots.txt
 └── src/
     ├── content.config.ts            # Content Collections schema 定义
@@ -55,6 +58,9 @@ npm run check
 
 # 生产构建（输出至 dist/）
 npm run build
+
+# 重新生成 OG 图（由 public/og-default.svg 渲染 1200×630 的 public/og.png）
+npm run og
 
 # 本地预览生产构建产物
 npm run preview -- --port 4321
